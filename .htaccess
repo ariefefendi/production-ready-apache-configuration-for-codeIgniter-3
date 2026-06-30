@@ -1,0 +1,143 @@
+# ==========================================================
+# CodeIgniter 3 Production .htaccess
+# Optimized for Lighthouse, Performance & Security
+# ==========================================================
+
+Options -Indexes
+FileETag MTime Size
+
+# ==========================================================
+# EXPIRES HEADER
+# ==========================================================
+<IfModule mod_expires.c>
+
+    ExpiresActive On
+
+    # HTML
+    ExpiresByType text/html "access plus 0 seconds"
+
+    # CSS
+    ExpiresByType text/css "access plus 30 days"
+
+    # Javascript
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType text/javascript "access plus 30 days"
+
+    # JSON
+    ExpiresByType application/json "access plus 1 day"
+
+    # Images
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+
+    # Fonts
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/otf "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+
+</IfModule>
+
+# ==========================================================
+# CACHE CONTROL
+# ==========================================================
+<IfModule mod_headers.c>
+
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public,max-age=2592000"
+    </FilesMatch>
+
+    <FilesMatch "\.(jpg|jpeg|png|gif|svg|webp|ico|woff|woff2|ttf|otf)$">
+        Header set Cache-Control "public,max-age=31536000"
+    </FilesMatch>
+
+    # Allow CORS for static assets
+    <FilesMatch "\.(css|js|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|otf)$">
+        Header set Access-Control-Allow-Origin "*"
+    </FilesMatch>
+
+</IfModule>
+
+# ==========================================================
+# GZIP COMPRESSION
+# ==========================================================
+<IfModule mod_deflate.c>
+
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+
+</IfModule>
+
+# ==========================================================
+# SECURITY
+# ==========================================================
+
+# Protect hidden files (.env, .git, .htaccess)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Protect Composer
+<FilesMatch "^(composer\.(json|lock)|package\.json|package-lock\.json|yarn\.lock)$">
+    Require all denied
+</FilesMatch>
+
+# Protect CI system folder
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^system/ - [F,L]
+</IfModule>
+
+# ==========================================================
+# URL REWRITE
+# ==========================================================
+<IfModule mod_rewrite.c>
+
+RewriteEngine On
+
+# ----------------------------------------------------------
+# SSL Challenge (Let's Encrypt)
+# ----------------------------------------------------------
+RewriteRule ^\.well-known/acme-challenge/ - [L]
+
+# ----------------------------------------------------------
+# Ignore locales folder
+# ----------------------------------------------------------
+RewriteRule ^assetsadmin/data/locales/ - [L]
+
+# ----------------------------------------------------------
+# HTTP -> HTTPS + WWW
+# ----------------------------------------------------------
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !^www\. [NC]
+RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# ----------------------------------------------------------
+# Existing files/folders
+# ----------------------------------------------------------
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# ----------------------------------------------------------
+# CodeIgniter
+# ----------------------------------------------------------
+RewriteRule ^(.*)$ index.php/$1 [L]
+
+</IfModule>
